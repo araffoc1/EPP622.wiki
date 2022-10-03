@@ -2,8 +2,10 @@
 
 For the first part of the test, I will be running a fastqc on each of the samples that were given. 
 I first started out by making a directory for the fastqc because that will help me be more organized.
- ```mkdir 1_fastqc```
- ```cd 1_fastqc```
+ ```
+mkdir 1_fastqc
+ cd 1_fastqc
+```
 
 Next, I will create a soft link for the samples so that I can access them through my directory and in my folder. For this I will use the command `ln -s ../../../raw_data/solenopsis_invicta_test2/*fastq .2`
 If I `ls` my folder I will see 4 .fastq files in bright blue meaning that I can access them and work with them. 
