@@ -7,7 +7,7 @@ mkdir 1_fastqc
  cd 1_fastqc
 ```
 
-Next, I will create a soft link for the samples so that I can access them through my directory and in my folder. For this I will use the command `ln -s ../../../raw_data/solenopsis_invicta_test2/*fastq .2`
+Next, I will create a soft link for the samples so that I can access them through my directory and in my folder. For this I will use the command ```ln -s ../../../raw_data/solenopsis_invicta_test2/*fastq .2```
 If I `ls` my folder I will see 4 .fastq files in bright blue meaning that I can access them and work with them. 
 
 From here I will load fastqc `spack load fastqc`. Then I will run fastqc on all the samples with the following command, `fastqc *fastq`. Using the wildcard symbol allows me to select all the files that end in fastq without having to do them one by one. 
