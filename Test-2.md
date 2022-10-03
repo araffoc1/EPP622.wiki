@@ -38,14 +38,14 @@ cd 2_trimming
 
 The information on skewer is the following: skewer v0.2.2 [April 4, 2016]
 Parameters used:
--- 3' end adapter sequence (-x):	AGATCGGAAGAGCGGTTCAGCAGGAATGCCGAGACCGATCTCGTATGCCGTCTTCTGCTTG
--- maximum error ratio allowed (-r):	0.100
--- maximum indel error ratio allowed (-d):	0.030
--- mean quality threshold (-Q):		30
--- minimum read length allowed after trimming (-l):	95
--- file format (-f):		Sanger/Illumina 1.8+ FASTQ (auto detected)
--- minimum overlap length for adapter detection (-k):	3
--- number of concurrent threads (-t):	2
+** 3' end adapter sequence (-x):	AGATCGGAAGAGCGGTTCAGCAGGAATGCCGAGACCGATCTCGTATGCCGTCTTCTGCTTG
+** maximum error ratio allowed (-r):	0.100
+** maximum indel error ratio allowed (-d):	0.030
+** mean quality threshold (-Q):		30
+** minimum read length allowed after trimming (-l):	95
+** file format (-f):		Sanger/Illumina 1.8+ FASTQ (auto detected)
+** minimum overlap length for adapter detection (-k):	3
+** number of concurrent threads (-t):	2
 
 I have to soft link the fastq files to this directory now and I will use the command 
 ```
