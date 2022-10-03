@@ -13,7 +13,8 @@ ln -s ../../../raw_data/solenopsis_invicta_test2/*fastq .2
 ```
 If I `ls` my folder I will see 4 .fastq files in bright blue meaning that I can access them and work with them. 
 
-From here I will load fastqc and then I will run fastqc on all the samples with the following command, ```
+From here I will load fastqc and then I will run fastqc on all the samples with the following command,
+```
 spack load fastqc
 fastqc *fastq
 ``` 
