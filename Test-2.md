@@ -1,3 +1,5 @@
+# Fastqc
+
 For the first part of the test, I will be running a fastqc on each of the samples that were given. 
 I first started out by making a directory for the fastqc because that will help me be more organized.
  `mkdir 1_fastqc`
@@ -13,6 +15,8 @@ Once the fastqc is done running, I will have 3 different files for each of the s
 Now on my desktop there are 4 different html fastqc files that I can access. The whole purpose of a fastqc is for us to be able to do a quality control on our raw data. 
 
 _________________________________________________________________________________________________________
+
+# Trimming
 
 Our next step is to trim our files. For this we will be using skewer version . I will start by going to my home directory and making a new directory `mkdir 2_trimming` `cd 2_trimming`.
 
@@ -36,5 +40,9 @@ In order to see the number of reads in the normal fastq and the trimmed files, I
 
 The whole purpose of trimming our files it to get rid of reads that we don't need and that can mess with our analysis such as short reads, empty reads, and reads filtered out by quality control. 
 
+_________________________________________________________________________________________________________
 
+# Read Mapping
+
+Our next step is to 
 
