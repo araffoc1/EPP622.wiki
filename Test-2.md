@@ -71,5 +71,61 @@ ________________________________________________________________________________
 
 # Read Mapping
 
-Our next step is to 
+Our next step is to map the reads that we found in the trimmed files. 
+
+I first need to go back to my home directory and make a new directory for this section.
+```
+mkdir 3_read_mapping
+cd 3_read_mapping
+```
+
+From here I copied my trimmed files from my `2_trimming` directory into my `3_read_mapping` directory.
+```
+cp *trimmed-trimmed.fastq /pickett_shared/teaching/EPP622_Fall2022/analysis_test2/araffoc1/3_read_mapping
+ls
+```
+The trimmed fastq files have been successfully moved into the new directory.
+
+From here I have to create a new directory inside my `3_read_mapping` directory so that I am able to symbolically link the reference index files.
+```
+mkdir  solenopsis_genome_index
+cd solenopsis_genome_index
+ln -s /pickett_shared/teaching/EPP622_Fall2022/raw_data/solenopsis_invicta/genome/UNIL_Sinv_3.0.fasta* .
+```
+Once this is done I can `ls` to check and make sure that the files are in there and are bright blue meaning they have linked.
+
+Now I can go back one directory into my `3_read_mapping` simply by typing `cd ../` and I can symbolically link my trimmed fast1 files.
+```
+ln -s ../2_trimming/SRR6922141_1.trimmed-trimmed.fastq .
+```
+I do this for all of my samples and once I am finished I can `ls` and check to make sure the four files are in my `3_read_mapping` directory and sure enough they are. 
+
+I next have to load bwa and samtools using spack. Our bwa file will give us our sorted.bam file which gives us our sorted data. Spack samtools has the version 8.4.1
+```
+spack load bwa
+spack load samtools@1.9%gcc@8.4.1
+
+bwa mem -t 3 \
+solenopsis_genome_index/UNIL_Sinv_3.0.fasta \
+SRR6922141_1.trimmed-trimmed.fastq \
+| samtools view -bSh \
+| samtools sort \
+-@ 3 -m 4G \
+-o SRR6922141_sorted.bam 
+```
+
+I will run this command for all the samples. The bwa command will automatically produce a SAM file. However this SAM file is unreadable so it has to be converted to a BAM file and the samtools view -bSh is what allows the conversion. 
+
+Once it is done running on all of the samples, I can use samtools flagstat on each sorted.bam file to get stats on each of the files. I will do this for all of the samples.
+```
+samtools flagstat SRR6922141_sorted.bam > SRR6922141_sorted.stats
+```
+
+I can use `cat` to open each sorted.stats file to see some stats for each of the samples.
+```
+cat SRR6922141_sorted.stats
+```
+In here, I can get the information of reads mapped and its relative percentage, and the number of supplementary mappings.
+
+______________________________________________________________________________________________________________________________________
 
