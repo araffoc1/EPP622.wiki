@@ -30,7 +30,7 @@ ________________________________________________________________________________
 
 # Trimming
 
-Our next step is to trim our files. For this we will be using skewer version . I will start by going to my home directory and making a new directory 
+Our next step is to trim our files. For this we will be using skewer version . I will start by going to my araffoc1 directory and making a new directory 
 ```
 mkdir 2_trimming
 cd 2_trimming
@@ -73,7 +73,7 @@ ________________________________________________________________________________
 
 Our next step is to map the reads that we found in the trimmed files. 
 
-I first need to go back to my home directory and make a new directory for this section.
+I first need to go back to my araffoc1 directory and make a new directory for this section.
 ```
 mkdir 3_read_mapping
 cd 3_read_mapping
@@ -156,7 +156,7 @@ samtools index SRR6922141_sorted.RG.bam
 Once this is complete, I can `ls` into my directory and double check that there is a file for every sample.
 
 Now I can run GATK. GATK will identify SNPs and Indels in my DNA data. 
-I first need to go back a directory to my home directory and then create a new directory for this section. 
+I first need to go back a directory to my araffoc1 directory and then create a new directory for this section. 
 ```
 cd ../
 mkdir 4_gatk
@@ -196,6 +196,15 @@ head -n 50 SRR6922141_vcf.stats.txt
 ```
 By using the head command, this shows me the first 50 lines of the stats.txt file. This shows me the number SNPs and Indels in this sample. I can run this same command on the other .stats.txt files for the other samples and find out their SNPs and Indel numbers. 
 
+We created the .vcf files, but what we want is to call the SNPs and Indels using GVCf and this will produce a file that ends in .g.vcf. This type of file will allow me to get all the SNPs and Indels using information from all the samples. I also will need a bam file that I can look and see realigned reads. I will fun the following code for all my files. 
+```
+/pickett_shared/software/gatk-4.2.6.1/gatk HaplotypeCaller \
+        -R UNIL_Sinv_3.0.fasta \
+        -I SRR6922141_sorted.RG.bam \
+        -O SRR6922141.g.vcf \
+        -ERC GVCF \
+        -bamout SRR6922141_sorted.RG.realigned.bam
+```
 ______________________________________________________________________________________________________________________________________
 
 # IGV
@@ -219,19 +228,9 @@ I typed NC_052664.1:75311 into the search bar in IGV and it showed me that exact
 
 ______________________________________________________________________________________________________________________________________
 
-# Combining and recalling SNPs across all four samples
+# Combining and recalling SNPs across all four samples with GVCF EXTRA CREDIT
 
-We created the .vcf files, but what we want is to call the SNPs and Indels using GVCf and this will produce a file that ends in .g.vcf. This type of file will allow me to get all the SNPs and Indels using information from all the samples. I also will need a bam file that I can look and see realigned reads. I will fun the following code for all my files. 
-```
-/pickett_shared/software/gatk-4.2.6.1/gatk HaplotypeCaller \
-        -R UNIL_Sinv_3.0.fasta \
-        -I SRR6922141_sorted.RG.bam \
-        -O SRR6922141.g.vcf \
-        -ERC GVCF \
-        -bamout SRR6922141_sorted.RG.realigned.bam
-```
-
-I am going to create a new directory in my home directory so that I am able to copy my .g.vcf files to, so I can later recall information across files. 
+I am going to create a new directory in my araffoc1 directory so that I am able to copy my .g.vcf files to, so I can later recall information across files. 
 
 ```
 mkdir GCVFs
@@ -241,3 +240,41 @@ While in my 4_gatk directory I can copy the .g.vcf files.
 cp *.g.vcf / /pickett_shared/teaching/EPP622_Fall2022/analysis_test2/araffoc1/GVCFs
 ```
 
+There should be four files in my GVCF directory after copying everything over. 
+
+Now I will move back to my araffoc1 directory and create a new directory so I can combine the samples. 
+```
+cd ../
+mkdir 5_gatk_combine
+cd 5_gatk_combine
+```
+I have to link the reference genome files to my 5_gatk_combine directory in order to run any of the next codes.
+```
+ln -s /pickett_shared/teaching/EPP622_Fall2022/raw_data/solenopsis_invicta/genome/UNIL_Sinv_3.0.fasta
+```
+
+I want to combine all the g.vcf files, but it all needs to be listed in a specific way. To do this I can use a loop to get all four files there at once with their own parameter flag. 
+```
+ln -s /pickett_shared/teaching/EPP622_Fall2022/analysis_test2/araffoc1/GVCFs/*g.vcf .
+
+echo "/pickett_shared/software/gatk-4.2.6.1/gatk CombineGVCFs \\
+-R UNIL_Sinv_3.0.fasta \\"
+
+for f in *g.vcf 
+do
+        echo "-variant $f \\"
+done
+
+echo "-O solenopsis_combined.g.vcf.gz"
+```
+
+Now I have to run and combine the samples and create a combined .g.vcf.gz file. I have to run the following command to create the combined g.vcf file for the samples. 
+```
+/pickett_shared/software/gatk-4.2.6.1/gatk CombineGVCFs \
+-R UNIL_Sinv_3.0.fasta \
+-variant SRR6922141.g.vcf \
+-variant SRR6922185.g.vcf \
+-variant SRR6922187.g.vcf \
+-variant SRR6922236.g.vcf \
+-O solenopsis_combined.g.vcf.gz
+```
