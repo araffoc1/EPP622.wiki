@@ -278,3 +278,53 @@ Now I have to run and combine the samples and create a combined .g.vcf.gz file. 
 -variant SRR6922236.g.vcf \
 -O solenopsis_combined.g.vcf.gz
 ```
+Now I need to recall the variants in the solenopsis_combined.g.vcf.gz file.
+```
+/pickett_shared/software/gatk-4.2.6.1/gatk --java-options "-Xmx10g" GenotypeGVCFs \
+   -R UNIL_Sinv_3.0.fasta  \
+   -V solenopsis_combined.g.vcf.gz \
+   -O solenopsis_combined.vcf.gz
+```
+Now I can see how many SNPs and Indels I have in the solenopsis_combined.vcf.gz. I have to first load bcftools and then make a stats.txt file.
+```
+spack load bcftools
+bcftools stats solenopsis_combined.vcf.gz > solenopsis_combined.vcf.stats.txt
+```
+Now I can open the stats.txt file and see the SNPs and Indels number.
+```
+head -n 50 solenopsis_combined.vcf.stats.txt
+```
+
+Now I will filter the file using basic filters and GATK filters.
+```
+/pickett_shared/software/gatk-4.2.6.1/gatk VariantFiltration \
+        -R UNIL_Sinv_3.0.fasta  \
+        -V solenopsis_combined.vcf.gz \
+        -O solenopsis_combined.Basicfilters.vcf \
+        -filter-name "basic_filter" -filter "QUAL > 20.0 && DP > 5"
+
+/pickett_shared/software/gatk-4.2.6.1/gatk VariantFiltration \
+        -R UNIL_Sinv_3.0.fasta  \
+        -V solenopsis_combined.vcf.gz \
+        -O solenopsis_combined.GATKfilters.vcf \
+        -filter-name "QD_filter" -filter "QD < 2.0" \
+        -filter-name "FS_filter" -filter "FS > 60.0" \
+        -filter-name "MQ_filter" -filter "MQ < 40.0" \
+        -filter-name "SOR_filter" -filter "SOR > 4.0" \
+        -filter-name "MQRankSum" -filter "MQRankSum < -12.5" \
+        -filter-name "ReadPosRankSum" -filter "ReadPosRankSum < -8.0" 
+```
+From these two produced files that have been filtered and the original non-filtered vcf file, I only want the variants that passed, so I can create stats.txt files that show what passed. 
+
+```
+bcftools stats -f "PASS,." solenopsis_combined.vcf.gz >solenopsis_combined.vcf.stats.txt
+
+bcftools stats -f "PASS,." solenopsis_combined.Basicfilters.vcf >solenopsis_combined.Basicfilters.vcf.stats.txt
+
+bcftools stats -f "PASS,." solenopsis_combined.GATKfilters.vcf.gz >solenopsis_combined.GATKfilters.vcf.stats.txt
+```
+
+I can then `grep` these files all at once using the wildcard symbol and see their SNP numbers. 
+```
+grep 'number of SNPs:' *stats.txt
+```
